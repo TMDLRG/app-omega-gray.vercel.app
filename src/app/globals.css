@@ -36,6 +36,13 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: white;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -43,16 +50,22 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 .prose-concept {
-  line-height: 1.75;
+  line-height: 1.8;
   letter-spacing: -0.01em;
+  font-size: 1rem;
 }
 
 .prose-concept p {
-  margin-bottom: 1em;
+  margin-bottom: 1.25em;
 }
 
 .prose-concept strong {
@@ -66,4 +79,30 @@ body {
   margin: 1.5em 0;
   font-style: italic;
   color: var(--color-text-secondary);
+}
+
+.prose-concept h3 {
+  margin-top: 2em;
+  margin-bottom: 0.75em;
+}
+
+input[type="range"] {
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  cursor: grab;
+}
+
+input[type="range"]::-webkit-slider-thumb:active {
+  cursor: grabbing;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.4s ease-out forwards;
 }

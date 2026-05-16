@@ -16,7 +16,7 @@ export function ConceptRenderer({ text }: { text: string }) {
         if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
           return (
             <blockquote key={i} className="border-l-2 border-[var(--color-accent)] pl-4 italic text-[var(--color-text-secondary)]">
-              {trimmed}
+              {renderInline(trimmed)}
             </blockquote>
           );
         }
@@ -26,6 +26,31 @@ export function ConceptRenderer({ text }: { text: string }) {
             <div key={i} className="flex gap-2 items-start pl-2">
               <span className="text-[var(--color-accent)] font-bold shrink-0">{trimmed.charAt(0)}</span>
               <p>{renderInline(trimmed.slice(1).trim())}</p>
+            </div>
+          );
+        }
+
+        const lines = trimmed.split('\n');
+        const isBulletList = lines.every(l => l.trim().startsWith('•') || l.trim().startsWith('-') || l.trim() === '');
+        if (isBulletList && lines.filter(l => l.trim().startsWith('•') || l.trim().startsWith('-')).length > 0) {
+          return (
+            <ul key={i} className="space-y-1.5 pl-1">
+              {lines.filter(l => l.trim()).map((line, j) => (
+                <li key={j} className="flex gap-2 items-start text-[var(--color-text-secondary)]">
+                  <span className="text-[var(--color-accent)] mt-1 shrink-0">•</span>
+                  <span>{renderInline(line.replace(/^[•\-]\s*/, ''))}</span>
+                </li>
+              ))}
+            </ul>
+          );
+        }
+
+        if (lines.length > 1) {
+          return (
+            <div key={i}>
+              {lines.map((line, j) => (
+                <p key={j} className={j > 0 ? 'mt-1' : ''}>{renderInline(line)}</p>
+              ))}
             </div>
           );
         }

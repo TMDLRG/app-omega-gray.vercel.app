@@ -22,6 +22,7 @@ export default function PathwayPage() {
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [reflection, setReflection] = useState('');
   const [showReflection, setShowReflection] = useState(false);
+  const [startedAt, setStartedAt] = useState(() => Date.now());
 
   useEffect(() => {
     if (!pathway) return;
@@ -29,17 +30,55 @@ export default function PathwayPage() {
       if (existing) {
         setCurrentStep(existing.currentStep);
         setCompletedSteps(existing.completedSteps);
+        setStartedAt(existing.startedAt);
       } else {
-        db.pathwayProgress.add({ id: pathwayId, currentStep: 0, completedSteps: [], startedAt: Date.now(), lastActiveAt: Date.now() });
+        const now = Date.now();
+        setStartedAt(now);
+        db.pathwayProgress.put({ id: pathwayId, currentStep: 0, completedSteps: [], startedAt: now, lastActiveAt: now });
       }
     });
   }, [pathwayId, pathway]);
 
   useEffect(() => {
     if (!pathway) return;
-    db.pathwayProgress.update(pathwayId, { currentStep, completedSteps, lastActiveAt: Date.now() });
+    const now = Date.now();
+    db.pathwayProgress.put({ id: pathwayId, currentStep, completedSteps, startedAt, lastActiveAt: now });
     updatePreferences({ lastPathwayStep: `${pathwayId}:${currentStep}` });
-  }, [currentStep, completedSteps, pathwayId, pathway, updatePreferences]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentStep, completedSteps, pathwayId, pathway, startedAt, updatePreferences]);
+
+  const step = pathway?.steps[currentStep] ?? null;
+  const concept = step ? getConceptById(step.conceptId) : null;
+  const depth: DepthLevel = preferences.mode === 'rigorous' ? 'rigor' : preferences.mode === 'gentle' ? 'intuition' : 'structure';
+
+  useEffect(() => {
+    if (!step || !concept) return;
+
+    const now = Date.now();
+    updatePreferences({ lastConceptId: step.conceptId });
+
+    db.conceptProgress.get(step.conceptId).then(existing => {
+      if (existing) {
+        const nextDepth = (['intuition', 'structure', 'rigor'] as const).indexOf(depth) >
+          (['intuition', 'structure', 'rigor'] as const).indexOf(existing.depthReached)
+          ? depth
+          : existing.depthReached;
+        db.conceptProgress.update(step.conceptId, {
+          lastViewedAt: now,
+          depthReached: nextDepth,
+        });
+      } else {
+        db.conceptProgress.put({
+          id: step.conceptId,
+          depthReached: depth,
+          firstViewedAt: now,
+          lastViewedAt: now,
+          simulationsCompleted: [],
+          notes: '',
+        });
+      }
+    });
+  }, [concept, depth, step, updatePreferences]);
 
   if (!pathway) {
     return (
@@ -51,10 +90,6 @@ export default function PathwayPage() {
       </main>
     );
   }
-
-  const step = pathway.steps[currentStep];
-  const concept = step ? getConceptById(step.conceptId) : null;
-  const depth: DepthLevel = preferences.mode === 'rigorous' ? 'rigor' : preferences.mode === 'gentle' ? 'intuition' : 'structure';
 
   function completeStep() {
     if (!pathway) return;
@@ -84,7 +119,7 @@ export default function PathwayPage() {
   return (
     <main className="flex-1 px-4 md:px-8 py-8 max-w-3xl mx-auto w-full">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <button onClick={() => router.back()} className="flex items-center gap-1 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)] mb-6">
+        <button onClick={() => router.back()} className="flex items-center gap-1 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)] mb-6 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] rounded">
           <ArrowLeft size={16} /> Back
         </button>
 

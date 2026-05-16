@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { type ExperienceMode, type UserPreferences, DEFAULT_PREFERENCES, getPreferences, savePreferences } from './db';
 
 interface AppContextValue {
@@ -59,7 +60,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppContext.Provider value={{ preferences, setMode, setTheme, completeOnboarding, updatePreferences, isReturningUser, ready }}>
-      {children}
+      <MotionConfig reducedMotion={preferences.reducedMotion ? 'always' : 'never'}>
+        {children}
+      </MotionConfig>
     </AppContext.Provider>
   );
 }

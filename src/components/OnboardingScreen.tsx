@@ -1,16 +1,20 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/lib/context';
 import { motion } from 'framer-motion';
 import { BookOpen, Map, Heart, Compass } from 'lucide-react';
 import type { ExperienceMode } from '@/lib/db';
+import { CONCEPTS, PATHWAYS, SIMULATIONS } from '@/lib/content';
+import { GuideLinksInline } from '@/components/guides/GuideKit';
 
-const ENTRY_CARDS: { mode: ExperienceMode; title: string; description: string; icon: React.ElementType; href: string }[] = [
+const ENTRY_CARDS: { mode: ExperienceMode; title: string; description: string; footnote: string; icon: React.ElementType; href: string }[] = [
   {
     mode: 'gentle',
     title: 'Teach me gently',
     description: 'A warm, step-by-step introduction to the core ideas',
+    footnote: `${PATHWAYS[0]?.steps.length ?? 0} guided steps`,
     icon: BookOpen,
     href: '/pathways/gentle-entry',
   },
@@ -18,6 +22,7 @@ const ENTRY_CARDS: { mode: ExperienceMode; title: string; description: string; i
     mode: 'explorer',
     title: 'Show me the map',
     description: 'Browse all concepts freely at your own pace',
+    footnote: `${CONCEPTS.length} concepts across 3 depths`,
     icon: Map,
     href: '/explore',
   },
@@ -25,6 +30,7 @@ const ENTRY_CARDS: { mode: ExperienceMode; title: string; description: string; i
     mode: 'practical',
     title: 'Help me with something real',
     description: 'Apply these ideas to a conflict or challenge right now',
+    footnote: 'Jump straight into a live reframing tool',
     icon: Heart,
     href: '/labs/conflict-studio',
   },
@@ -32,6 +38,7 @@ const ENTRY_CARDS: { mode: ExperienceMode; title: string; description: string; i
     mode: 'guided',
     title: "I'll explore on my own",
     description: 'Full access to everything — go where curiosity leads',
+    footnote: `${SIMULATIONS.length} labs, planner, journal, and concepts`,
     icon: Compass,
     href: '/explore',
   },
@@ -43,8 +50,8 @@ export function OnboardingScreen() {
 
   function handleSelect(mode: ExperienceMode, href: string) {
     setMode(mode);
-    completeOnboarding();
     router.push(href);
+    setTimeout(() => completeOnboarding(), 100);
   }
 
   return (
@@ -70,6 +77,17 @@ export function OnboardingScreen() {
         <p className="text-sm text-[var(--color-text-tertiary)] mt-4">
           No accounts. No tracking. Your data stays on your device.
         </p>
+
+        <div className="flex flex-wrap justify-center gap-2 mt-5">
+          {['See your reactions more clearly', 'Understand other people faster', 'Turn insight into daily practice'].map(item => (
+            <span
+              key={item}
+              className="px-3 py-1.5 rounded-full bg-[var(--color-surface-raised)] text-xs text-[var(--color-text-secondary)] border border-[var(--color-border)]"
+            >
+              {item}
+            </span>
+          ))}
+        </div>
       </motion.div>
 
       <motion.div
@@ -79,10 +97,10 @@ export function OnboardingScreen() {
         className="max-w-2xl w-full"
       >
         <h2 className="text-center text-lg font-medium mb-6 text-[var(--color-text-secondary)]">
-          How would you like to begin?
+          What do you need most right now?
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {ENTRY_CARDS.map(({ mode, title, description, icon: Icon, href }) => (
+          {ENTRY_CARDS.map(({ mode, title, description, footnote, icon: Icon, href }) => (
             <button
               key={mode}
               onClick={() => handleSelect(mode, href)}
@@ -91,8 +109,23 @@ export function OnboardingScreen() {
               <Icon size={24} className="text-[var(--color-accent)] mb-3 group-hover:scale-110 transition-transform" />
               <h3 className="font-semibold text-base mb-1">{title}</h3>
               <p className="text-sm text-[var(--color-text-secondary)]">{description}</p>
+              <p className="text-xs text-[var(--color-text-tertiary)] mt-2">{footnote}</p>
             </button>
           ))}
+        </div>
+
+        <div className="mt-6 text-center">
+          <p className="text-sm text-[var(--color-text-secondary)] mb-3">
+            Not sure which start fits you?
+          </p>
+          <GuideLinksInline className="justify-center" />
+          <p className="text-xs text-[var(--color-text-tertiary)] mt-3">
+            You can also just begin with{' '}
+            <Link href="/quick-start" className="underline hover:text-[var(--color-accent)]">
+              the quick start
+            </Link>
+            {' '}and follow one simple loop.
+          </p>
         </div>
       </motion.div>
     </main>

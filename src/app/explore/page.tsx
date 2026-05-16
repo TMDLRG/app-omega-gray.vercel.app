@@ -4,14 +4,20 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { CONCEPTS } from '@/lib/content';
 import { useEffect, useState } from 'react';
-import { db } from '@/lib/db';
+import { db, type ConceptProgress } from '@/lib/db';
+
+const DEPTH_COPY: Record<ConceptProgress['depthReached'], string> = {
+  intuition: 'Simple',
+  structure: 'Standard',
+  rigor: 'Rigorous',
+};
 
 export default function ExplorePage() {
-  const [viewedIds, setViewedIds] = useState<Set<string>>(new Set());
+  const [progressById, setProgressById] = useState<Map<string, ConceptProgress>>(new Map());
 
   useEffect(() => {
     db.conceptProgress.toArray().then(items => {
-      setViewedIds(new Set(items.map(i => i.id)));
+      setProgressById(new Map(items.map(item => [item.id, item])));
     });
   }, []);
 
@@ -32,32 +38,43 @@ export default function ExplorePage() {
             Chapter {ch}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {CONCEPTS.filter(c => c.chapter === ch).sort((a, b) => a.order - b.order).map((concept, i) => (
-              <motion.div
-                key={concept.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
-              >
-                <Link
-                  href={`/explore/${concept.id}`}
-                  className="group block p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+            {CONCEPTS.filter(c => c.chapter === ch).sort((a, b) => a.order - b.order).map((concept, i) => {
+              const progress = progressById.get(concept.id);
+              const labsCompleted = progress?.simulationsCompleted.length ?? 0;
+
+              return (
+                <motion.div
+                  key={concept.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.05 }}
                 >
-                  <div className="flex items-start gap-3">
-                    <span className="text-2xl" role="img" aria-hidden="true">{concept.icon}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold text-base truncate">{concept.title}</h3>
-                        {viewedIds.has(concept.id) && (
-                          <span className="shrink-0 w-2 h-2 rounded-full bg-[var(--color-accent)]" title="Viewed" />
+                  <Link
+                    href={`/explore/${concept.id}`}
+                    className="group block p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="text-2xl" role="img" aria-hidden="true">{concept.icon}</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-semibold text-base truncate">{concept.title}</h3>
+                          {progress && (
+                            <span className="shrink-0 w-2 h-2 rounded-full bg-[var(--color-accent)]" title="Viewed" />
+                          )}
+                        </div>
+                        <p className="text-sm text-[var(--color-text-secondary)] line-clamp-2">{concept.subtitle}</p>
+                        {progress && (
+                          <p className="text-xs text-[var(--color-text-tertiary)] mt-2">
+                            Reached: {DEPTH_COPY[progress.depthReached]}
+                            {labsCompleted > 0 ? ` • ${labsCompleted} lab${labsCompleted === 1 ? '' : 's'} tried` : ''}
+                          </p>
                         )}
                       </div>
-                      <p className="text-sm text-[var(--color-text-secondary)] line-clamp-2">{concept.subtitle}</p>
                     </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
+                  </Link>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       ))}

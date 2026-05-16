@@ -12,6 +12,7 @@ interface Paradox {
   happeningPart: string;
   resolution: string;
   boundaryError: string;
+  realityCatch?: string;
 }
 
 const PARADOXES: Paradox[] = [
@@ -23,6 +24,7 @@ const PARADOXES: Paradox[] = [
     happeningPart: 'Biological feedback loops where organisms and their reproductive processes generate each other continuously.',
     resolution: 'The paradox comes from treating our mental picture (a line) as if it were the causal process (a loop). The process doesn\'t have a "first" — that\'s a property of our model, not of the biology.',
     boundaryError: 'We took our interpretation of causation and mistook it for causation itself.',
+    realityCatch: 'Keep it real: in Blue Space biology, the egg came first. Eggs existed long before chickens, and the first true chicken would have emerged from an egg laid by a near-chicken ancestor. If someone still refuses that because their bias is attached to the paradox as "unsolvable," that is part of the lesson: their Red Space is holding onto the puzzle-frame even while Blue Space keeps moving on its own terms.',
   },
   {
     id: 'theseus',
@@ -121,6 +123,12 @@ export default function ParadoxLabSim() {
               <h3 className="text-lg font-semibold text-center mb-4">The paradox dissolves</h3>
               <div className="p-4 rounded-xl bg-[var(--color-accent-light)] border border-[var(--color-accent)]/20 mb-4">
                 <p className="text-sm leading-relaxed mb-3">{paradox.resolution}</p>
+                {paradox.realityCatch && (
+                  <div className="mt-3 pt-3 border-t border-[var(--color-accent)]/20">
+                    <span className="text-xs font-semibold text-[var(--color-accent)]">Keep it real:</span>
+                    <p className="text-sm mt-1 leading-relaxed">{paradox.realityCatch}</p>
+                  </div>
+                )}
                 <div className="mt-3 pt-3 border-t border-[var(--color-accent)]/20">
                   <span className="text-xs font-semibold text-[var(--color-accent)]">The boundary error:</span>
                   <p className="text-sm mt-1">{paradox.boundaryError}</p>

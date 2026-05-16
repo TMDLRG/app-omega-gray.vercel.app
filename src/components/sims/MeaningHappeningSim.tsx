@@ -1,15 +1,8 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { RotateCcw, Check, Lightbulb } from 'lucide-react';
-
-interface Label {
-  id: string;
-  text: string;
-  correctColumn: 'meaning' | 'happening';
-  explanation: string;
-}
 
 const SCENARIOS = [
   {

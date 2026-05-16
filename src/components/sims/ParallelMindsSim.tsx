@@ -88,7 +88,7 @@ export default function ParallelMindsSim() {
 
       {/* Parallel columns */}
       <div className="grid grid-cols-2 gap-3 mb-6">
-        {[scenario.personA, scenario.personB].map((person, pIdx) => (
+        {[scenario.personA, scenario.personB].map(person => (
           <div key={person.name} className="rounded-lg border-2 border-[var(--color-red-space)]/30 p-3">
             <h4 className="text-sm font-semibold text-[var(--color-red-space)] mb-3">🔴 {person.name}'s World</h4>
             <div className="space-y-2">

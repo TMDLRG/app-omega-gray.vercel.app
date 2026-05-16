@@ -79,13 +79,35 @@ export default function BlindfoldSim() {
 
           {demo.visual === 'ambiguous' && (
             <div className="flex justify-center mb-6">
-              <svg width="200" height="200" viewBox="0 0 200 200" className="text-[var(--color-text)]">
-                <path d="M60 30 Q50 50 50 100 Q50 150 60 170 Q80 180 100 180 Q120 180 140 170 Q150 150 150 100 Q150 50 140 30 Q120 20 100 20 Q80 20 60 30 Z" fill="none" stroke="currentColor" strokeWidth="3" />
-                <path d="M60 30 Q40 50 30 80 Q25 100 30 120 Q40 140 60 170" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 2" />
-                <path d="M140 30 Q160 50 170 80 Q175 100 170 120 Q160 140 140 170" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 2" />
-                <circle cx="55" cy="85" r="4" fill="currentColor" opacity="0.3" />
-                <circle cx="145" cy="85" r="4" fill="currentColor" opacity="0.3" />
-                <path d="M70 120 Q100 140 130 120" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.3" />
+              <svg width="220" height="240" viewBox="0 0 220 240" className="text-[var(--color-text)]">
+                {/* Rubin's vase: the negative space between two face profiles forms a vase */}
+                <rect width="220" height="240" fill="none" />
+                {/* Left face profile (facing right) */}
+                <path
+                  d="M 30 20 L 30 220 L 110 220 L 110 200
+                     C 85 195, 70 180, 65 165
+                     C 60 150, 68 140, 75 130
+                     C 80 122, 78 115, 72 108
+                     C 65 100, 60 90, 62 80
+                     C 64 70, 72 62, 80 58
+                     C 88 54, 85 46, 80 40
+                     C 76 35, 78 28, 85 24
+                     L 110 20 Z"
+                  fill="currentColor"
+                />
+                {/* Right face profile (facing left) */}
+                <path
+                  d="M 190 20 L 190 220 L 110 220 L 110 200
+                     C 135 195, 150 180, 155 165
+                     C 160 150, 152 140, 145 130
+                     C 140 122, 142 115, 148 108
+                     C 155 100, 160 90, 158 80
+                     C 156 70, 148 62, 140 58
+                     C 132 54, 135 46, 140 40
+                     C 144 35, 142 28, 135 24
+                     L 110 20 Z"
+                  fill="currentColor"
+                />
               </svg>
             </div>
           )}

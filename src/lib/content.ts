@@ -1,5 +1,3 @@
-import type { DepthLevel } from './db';
-
 export interface ConceptContent {
   intuition: string;
   structure: string;
@@ -191,7 +189,7 @@ export const CONCEPTS: Concept[] = [
     },
     keyQuote: 'The Boundary Model defines what things ARE. The Bipolar Model shows how things MOVE. The Selection Model shows how things EVOLVE. The Reality Model shows how things EMERGE.',
     prerequisites: ['reorganization'],
-    relatedSimulations: ['boundary-sandbox', 'bipolar-sandbox', 'selection-sandbox', 'reality-sandbox'],
+    relatedSimulations: ['interpretation-ladder', 'paradox-lab', 'reorg-simulator', 'threshold-explorer'],
     plannerPrompt: 'Pick a situation you\'re navigating. Which model are you currently using to understand it? What would a higher model reveal?',
   },
 ];

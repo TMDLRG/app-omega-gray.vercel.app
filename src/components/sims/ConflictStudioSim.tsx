@@ -38,6 +38,10 @@ export default function ConflictStudioSim() {
 
   return (
     <div>
+      <div className="p-3 rounded-lg bg-[var(--color-surface-raised)] border border-[var(--color-border)] mb-6 text-xs text-[var(--color-text-secondary)] leading-relaxed">
+        <strong className="text-[var(--color-text)]">Before you begin:</strong> This exercise is educational and reflective — it is not therapy or crisis counseling. If this brings up strong feelings, take a break. You can return anytime. Everything you write stays private on your device.
+      </div>
+
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs text-[var(--color-text-tertiary)]">Step {step + 1} of {STEPS.length}</span>
